@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <h2>📦 My Cabinet</h2>
+        <a href="{% url 'add_listing' %}" class="btn btn-success">+ Add New Listing</a>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" id="cabinetTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#listings" type="button" role="tab">My Listings</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#sales" type="button" role="tab">My Sales</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">My Orders</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="cabinetTabsContent">
+
+        <div class="tab-pane fade show active" id="listings" role="tabpanel">
+
+            <h4 class="mb-4 mt-3 fw-bold text-success">🟢 Active Market</h4>
+            <div class="row mb-5">
+                {% for listing in active_listings %}
+                    <div class="col-12 col-md-4 col-lg-3 mb-4">
+                        <div class="card h-100 shadow-sm border-0">
+                            <div class="product-card-image-wrapper">
+                                <a href="{% url 'listing_detail' listing.id %}" style="display: block;">
+                                    {% if listing.image %}
+                                        <img src="{{ listing.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="card-img-top bg-light text-muted d-flex align-items-center justify-content-center" style="height: 200px;"><span>No Image</span></div>
+                                    {% endif %}
+                                </a>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title text-truncate">{{ listing.title }}</h5>
+                                <h4 class="text-primary fw-bold">${{ listing.price }}</h4>
+                                <p class="text-muted small mb-0 mt-2">Available Stock: {{ listing.quantity_available }}</p>
+                            </div>
+                            <div class="card-footer bg-white border-top-0 pb-3">
+                                <a href="{% url 'listing_detail' listing.id %}" class="btn btn-outline-dark w-100 mb-2">View Listing</a>
+                                <a href="{% url 'edit_listing' listing.id %}" class="btn btn-outline-primary w-100 mb-2">Edit Listing</a>
+                                <a href="{% url 'delete_listing' listing.id %}" class="btn btn-outline-danger w-100" onclick="return confirm('Are you sure you want to permanently delete this listing?');">Delete</a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12 text-center py-4 bg-light rounded shadow-sm border mb-4">
+                        <p class="text-muted mb-0">You don't have any active items on the market right now.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <h4 class="mb-4 fw-bold text-secondary">⏸️ Drafts & Sold Out</h4>
+            <div class="row">
+                {% for listing in inactive_listings %}
+                    <div class="col-12 col-md-4 col-lg-3 mb-4">
+                        <div class="card h-100 shadow-sm border-0 opacity-75">
+                            <div class="product-card-image-wrapper">
+                                <a href="{% url 'listing_detail' listing.id %}" style="display: block;">
+                                    {% if listing.image %}
+                                        <img src="{{ listing.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover; filter: grayscale(50%);">
+                                    {% else %}
+                                        <div class="card-img-top bg-light text-muted d-flex align-items-center justify-content-center" style="height: 200px;"><span>No Image</span></div>
+                                    {% endif %}
+                                </a>
+                            </div>
+                            <div class="card-body bg-light">
+                                <h5 class="card-title text-truncate">
+                                    {{ listing.title }}
+                                    <span class="badge bg-secondary ms-1 fs-6">Inactive</span>
+                                </h5>
+                                <h4 class="text-muted fw-bold">${{ listing.price }}</h4>
+                                <p class="text-muted small mb-0 mt-2">Stock: {{ listing.quantity_available }}</p>
+                            </div>
+                            <div class="card-footer bg-light border-top-0 pb-3">
+                                <a href="{% url 'listing_detail' listing.id %}" class="btn btn-outline-dark w-100 mb-2">View / Publish</a>
+                                <a href="{% url 'edit_listing' listing.id %}" class="btn btn-outline-primary w-100 mb-2">Edit Listing</a>
+                                <a href="{% url 'delete_listing' listing.id %}" class="btn btn-outline-danger w-100" onclick="return confirm('Are you sure you want to permanently delete this listing?');">Delete</a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12 text-center py-4 bg-light rounded shadow-sm border">
+                        <p class="text-muted mb-0">Your archive is empty.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+        </div> <div class="tab-pane fade" id="sales" role="tabpanel">
+            <div class="list-group shadow-sm">
+                {% for sale in my_sales %}
+                    <div class="list-group-item p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-1">Sold: {{ sale.listing.title }}</h5>
+                                <p class="mb-1 text-muted">Buyer: <strong>{{ sale.buyer.username }}</strong> | Qty: {{ sale.quantity_bought }} | Total: <strong class="text-success">${{ sale.total_price }}</strong></p>
+                                <small class="text-muted">Ship to: {{ sale.shipping_address }}</small>
+                            </div>
+                            <span class="text-muted small">{{ sale.order_date|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-5 bg-light rounded shadow-sm">
+                        <h4 class="text-muted">You haven't made any sales yet.</h4>
+                    </div>
+                {% endfor %}
+            </div>
+        </div> <div class="tab-pane fade" id="orders" role="tabpanel">
+            <div class="list-group shadow-sm">
+                {% for order in my_orders %}
+                    <div class="list-group-item p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-1">Purchased: {{ order.listing.title }}</h5>
+                                <p class="mb-1 text-muted">Seller: <strong>{{ order.listing.seller.username }}</strong> | Qty: {{ order.quantity_bought }} | Total: <strong class="text-primary">${{ order.total_price }}</strong></p>
+                                <small class="text-muted">Shipped to: {{ order.shipping_address }}</small>
+
+                                <div class="mt-2">
+                                    {% if order.review %}
+                                        <span class="badge bg-success">Reviewed ({{ order.review.rating }} ⭐)</span>
+                                    {% else %}
+                                        <a href="{% url 'leave_review' order.id %}" class="btn btn-sm btn-outline-warning text-dark fw-bold">⭐ Leave a Review</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <span class="text-muted small">{{ order.order_date|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-5 bg-light rounded shadow-sm">
+                        <h4 class="text-muted">You haven't bought anything yet.</h4>
+                    </div>
+                {% endfor %}
+            </div>
+        </div> </div> <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var hash = window.location.hash;
+            if (hash) {
+                var tabButton = document.querySelector('button[data-bs-target="' + hash + '"]');
+                if (tabButton) {
+                    var tab = new bootstrap.Tab(tabButton);
+                    tab.show();
+                }
+            }
+        });
+    </script>
+</div>
+{% endblock %}

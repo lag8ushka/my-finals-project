@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4">👤 My Profile</h2>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h4 class="border-bottom pb-2 mb-3">Personal Information</h4>
+
+                    <ul class="list-group list-group-flush fs-5">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Username</span>
+                            <strong>{{ user.username }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">First Name</span>
+                            <strong>{{ user.first_name|default:"Not provided" }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Last Name</span>
+                            <strong>{{ user.last_name|default:"Not provided" }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Email Address</span>
+                            <strong>{{ user.email }}</strong>
+                        </li>
+                    </ul>
+
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary">Edit Profile</a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            
+            <div class="card shadow border-0">
+                <div class="card-header bg-white border-bottom py-3 d-flex align-items-center">
+                    <h5 class="mb-0 fw-bold">Chat with {{ other_user.username }}</h5>
+                </div>
+
+                <div class="card-body" id="chat-box" style="height: 500px; overflow-y: auto; background-color: #f8f9fa;">
+                    
+                    {% for message in messages %}
+                        {% if message.sender == request.user %}
+                            <div class="d-flex justify-content-end mb-3">
+                                <div class="bg-primary text-white p-3 rounded-4 shadow-sm" style="max-width: 75%; border-bottom-right-radius: 4px !important;">
+                                    <p class="mb-0">{{ message.content }}</p>
+                                    <small class="text-white-50 d-block text-end mt-1" style="font-size: 0.7rem;">{{ message.timestamp|date:"M d, H:i" }}</small>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="d-flex justify-content-start mb-3">
+                                <div class="bg-white text-dark p-3 rounded-4 shadow-sm border" style="max-width: 75%; border-bottom-left-radius: 4px !important;">
+                                    <small class="fw-bold text-muted d-block mb-1" style="font-size: 0.75rem;">{{ message.sender.username }}</small>
+                                    <p class="mb-0">{{ message.content }}</p>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.7rem;">{{ message.timestamp|date:"M d, H:i" }}</small>
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                    {% empty %}
+                        <div class="text-center text-muted my-5">
+                            <h4 class="mb-3">👋</h4>
+                            <p>No messages yet. Send a message to start the conversation!</p>
+                        </div>
+                    {% endfor %}
+                    
+                </div>
+
+                <div class="card-footer bg-white border-top p-3">
+                    <form method="POST" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <input type="text" name="content" class="form-control form-control-lg rounded-pill px-4" placeholder="Type your message..." required autocomplete="off">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill px-4 fw-bold">Send</button>
+                    </form>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var chatBox = document.getElementById("chat-box");
+        // Instantly forces the scrollbar to the very bottom of the chat area
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
+</script>
+{% endblock %}

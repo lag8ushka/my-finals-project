@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <h2>Recent Listings</h2>
+    </div>
+
+    <div class="row">
+        {% for listing in listings %}
+            <div class="col-12 col-md-4 col-lg-3 mb-4 searchable-item">
+                <div class="card h-100 shadow-sm border-0">
+
+<div class="product-card-image-wrapper">
+
+                        <a href="{% url 'listing_detail' listing.id %}" style="display: block;">
+                            {% if listing.image %}
+                                <img src="{{ listing.image.url }}" class="card-img-top" alt="{{ listing.title }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light text-muted d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <span>No Image</span>
+                                </div>
+                            {% endif %}
+                        </a>
+
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'toggle_like' listing.id %}" class="heart-button">
+                                {% if user in listing.likes.all %}
+                                    <i class="fas fa-heart text-danger"></i> {% else %}
+                                    <i class="far fa-heart text-danger"></i> {% endif %}
+                            </a>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate searchable-title">{{ listing.title }}</h5>
+
+                        <h4 class="text-primary fw-bold">${{ listing.price }}</h4>
+
+                        {% if listing.tags.all %}
+                            <div class="mb-2 mt-2">
+                                {% for tag in listing.tags.all|slice:":3" %}
+                                    <span class="badge bg-light text-dark border me-1" title="{{ tag.name }}">{{ tag.name|truncatechars:15 }}</span>
+                                {% endfor %}
+
+                                {% if listing.tags.all|length > 3 %}
+                                    <span class="badge bg-light text-muted border me-1">...</span>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <p class="text-muted small mb-0 mt-2">Seller: {{ listing.seller.username }}</p>
+                    </div>
+                </div>
+            </div>
+
+        {% empty %}
+            <div class="col-12 text-center py-5 mt-5 bg-light rounded">
+                <h3 class="text-muted">No items for sale yet.</h3>
+                <p>Be the first to list something on the Open Market!</p>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

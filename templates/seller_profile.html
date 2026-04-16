@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5 mb-5">
+    
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-body p-4 p-md-5 text-center text-md-start d-md-flex align-items-center justify-content-between">
+            <div class="d-flex flex-column flex-md-row align-items-center mb-3 mb-md-0">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-md-4 mb-3 mb-md-0" style="width: 80px; height: 80px; font-size: 2rem;">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-1">{{ seller.username }}'s Shop</h2>
+                    <p class="text-muted mb-0">Member since {{ seller.date_joined|date:"F Y" }}</p>
+                </div>
+            </div>
+            
+            <div class="text-md-end">
+                <div class="mb-2 text-warning fs-4 fw-bold">
+                    <i class="fas fa-star"></i> {{ avg_rating }}
+                    <span class="text-muted ms-1 fs-6 fw-normal">({{ reviews.count }} reviews)</span>
+                </div>
+                <span class="badge bg-light text-dark border fs-6">{{ total_listings }} Active Items</span>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mb-4 fw-bold">Items for Sale</h4>
+    
+    <div class="row">
+        {% for listing in seller_listings %}
+            <div class="col-12 col-md-4 col-lg-3 mb-4">
+                <div class="card h-100 shadow-sm border-0 transition-hover">
+                    
+                    <a href="{% url 'listing_detail' listing.id %}" class="text-decoration-none text-dark">
+                        <div class="product-card-image-wrapper">
+                            {% if listing.image %}
+                                <img src="{{ listing.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light text-muted d-flex align-items-center justify-content-center" style="height: 200px;"><span>No Image</span></div>
+                            {% endif %}
+                        </div>
+
+                        <div class="card-body">
+                            <h5 class="card-title text-truncate">{{ listing.title }}</h5>
+                            <h4 class="text-primary fw-bold">${{ listing.price }}</h4>
+                            
+                            {% if listing.tags.all %}
+                                <div class="mb-2 mt-2">
+                                    {% for tag in listing.tags.all|slice:":3" %}
+                                        <span class="badge bg-light text-dark border me-1">{{ tag.name|truncatechars:15 }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </a>
+                    
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5 bg-light rounded shadow-sm">
+                    <h5 class="text-muted mb-0">This seller currently has no active items.</h5>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <hr class="my-5">
+    <h4 class="mb-4 fw-bold">Buyer Reviews</h4>
+
+    <div class="row">
+        <div class="col-md-8">
+            {% for review in reviews %}
+                <div class="card border-0 bg-light mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold">{{ review.buyer.username }}</span>
+                            <span class="text-muted small">{{ review.created_at|date:"M d, Y" }}</span>
+                        </div>
+                        <div class="text-warning mb-2">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        </div>
+                        <p class="mb-0 text-dark">{{ review.comment }}</p>
+                        <small class="text-muted d-block mt-2">Verified Purchase: {{ review.order.listing.title }}</small>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted">This seller doesn't have any reviews yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .transition-hover:hover { transform: translateY(-5px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
+</style>
+{% endblock %}

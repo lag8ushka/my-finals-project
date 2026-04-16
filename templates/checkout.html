@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5 mb-5">
+    <h2 class="mb-4">Secure Checkout</h2>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Shipping Address</label>
+                            <textarea name="shipping_address" class="form-control" rows="3" placeholder="Enter fake address..." required></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Quantity</label>
+                            <input type="number" name="quantity" class="form-control w-25" value="1" min="1" max="{{ listing.quantity_available }}" required>
+                            <small class="text-muted">{{ listing.quantity_available }} available</small>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg w-100">Confirm Purchase</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="fw-bold">Order Summary</h5>
+                    <hr>
+                    <p class="mb-1"><strong>Item:</strong> {{ listing.title }}</p>
+                    <p class="mb-1"><strong>Price:</strong> ${{ listing.price }} / ea</p>
+                    <p class="mb-0"><strong>Seller:</strong> {{ listing.seller.username }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

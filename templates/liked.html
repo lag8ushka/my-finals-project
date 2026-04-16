@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <h2 class="text-center mb-5">❤️ My Liked Items</h2>
+
+    <div class="row">
+        {% for listing in liked_listings %}
+            <div class="col-12 col-md-4 col-lg-3 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+
+                    <div class="product-card-image-wrapper">
+                        <a href="{% url 'listing_detail' listing.id %}" style="display: block;">
+                            {% if listing.image %}
+                                <img src="{{ listing.image.url }}" class="card-img-top" alt="{{ listing.title }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light text-muted d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <span>No Image</span>
+                                </div>
+                            {% endif %}
+                        </a>
+                        <a href="{% url 'toggle_like' listing.id %}" class="heart-button">
+                            <i class="fas fa-heart text-danger"></i>
+                        </a>
+                    </div>
+
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate">{{ listing.title }}</h5>
+                        <h4 class="text-primary fw-bold">${{ listing.price }}</h4>
+                        <p class="text-muted small mb-0">Seller: {{ listing.seller.username }}</p>
+                    </div>
+
+                    <div class="card-footer bg-white border-top-0 pb-3">
+                        <a href="{% url 'listing_detail' listing.id %}" class="btn btn-outline-dark w-100">View Item</a>
+                    </div>
+                </div>
+            </div>
+
+        {% empty %}
+            <div class="col-12 text-center py-5 mt-5 bg-light rounded">
+                <h3 class="text-muted">You haven't liked any items yet.</h3>
+                <p>Explore the <a href="{% url 'home' %}">shop</a> and save your favorites!</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

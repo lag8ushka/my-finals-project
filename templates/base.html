@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Market</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        .product-card-image-wrapper {
+            position: relative; /* This is the anchor */
+        }
+        .heart-button {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            z-index: 10; /* Ensures it sits on top of the image */
+            font-size: 1.5rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+        }
+        .heart-button:hover {
+            transform: scale(1.1); /* A nice grow effect on hover */
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+        <div class="d-flex align-items-center">
+            <a href="javascript:void(0);" onclick="if(document.referrer) { history.back(); } else { window.location.href='{% url 'home' %}'; }" class="text-white text-decoration-none me-3 fs-5 transition-hover" title="Go Back">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+
+            <a class="navbar-brand fw-bold mb-0" href="{% url 'home' %}">Open Market</a>
+        </div>
+
+       <div class="d-flex align-items-center order-lg-last">
+
+           <a href="#searchCollapse" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="searchCollapse" class="text-white fs-5 me-3 ms-lg-4 text-decoration-none transition-hover">
+    <i class="fas fa-search"></i>
+</a>
+
+<a href="#filterSidebar" data-bs-toggle="offcanvas" role="button" aria-controls="filterSidebar" class="text-white fs-5 me-3 text-decoration-none transition-hover">
+    <i class="fas fa-filter"></i>
+</a>
+            {% if user.is_authenticated %}
+            <div class="dropdown me-3">
+                <a href="#" class="text-white fs-5 text-decoration-none position-relative" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-bell transition-hover"></i>
+
+                    {% if unread_count > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.5rem; padding: 0.25em 0.4em;">
+                        {{ unread_count }}
+                    </span>
+                    {% endif %}
+                </a>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="notifDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
+                    <li><h6 class="dropdown-header fw-bold text-dark fs-6">Notifications</h6></li>
+
+                    {% for notif in notifications %}
+                        <li>
+                            <a class="dropdown-item {% if not notif.is_read %}bg-light fw-bold{% endif %} text-wrap border-bottom py-3" href="{% url 'read_notification' notif.id %}" style="font-size: 0.85rem; line-height: 1.4;">
+                                {{ notif.message }}
+                                <span class="d-block text-muted mt-1" style="font-size: 0.7rem;">{{ notif.created_at|timesince }} ago</span>
+                            </a>
+                        </li>
+                    {% empty %}
+                        <li><span class="dropdown-item text-muted small py-4 text-center">No new notifications.</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <button class="navbar-toggler border-0 shadow-none p-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+        <div class="offcanvas offcanvas-end bg-dark" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+            <div class="offcanvas-header border-bottom border-secondary">
+                <h5 class="offcanvas-title text-white fw-bold" id="offcanvasNavbarLabel">Menu</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+
+            <div class="offcanvas-body">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link fs-5 mx-2" href="{% url 'home' %}">Shop</a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link fs-5 mx-2" href="{% url 'liked_items' %}">Liked</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fs-5 mx-2" href="{% url 'chats' %}">Chats</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fs-5 mx-2 fw-bold text-warning" href="{% url 'cabinet' %}">Cabinet</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fs-5 mx-2" href="{% url 'profile' %}">Profile</a>
+                        </li>
+                        <li class="nav-item ms-lg-2 mt-3 mt-lg-1">
+                            <form method="POST" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger w-100 text-start text-lg-center">Logout</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link fs-5 mx-2" href="{% url 'login' %}">Log In</a>
+                        </li>
+                        <li class="nav-item mt-3 mt-lg-0">
+                            <a class="nav-link fs-5 mx-2 btn btn-primary text-white px-3 w-100 text-start text-lg-center" href="{% url 'register' %}">Sign Up</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+    <div class="collapse bg-dark border-top border-secondary shadow-sm" id="searchCollapse">
+    <div class="container py-3">
+<form class="d-flex justify-content-center m-0" method="GET" action="{% url 'home' %}">
+            <div class="input-group" style="max-width: 600px;">
+                <input type="search" name="q" class="form-control form-control-lg bg-light border-0" placeholder="Search the marketplace..." aria-label="Search">
+                <button class="btn btn-primary px-4 fw-bold" type="submit">Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <div class="container mt-4">
+        {% block content %}
+        {% endblock %}
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="filterSidebar" aria-labelledby="filterSidebarLabel">
+    <div class="offcanvas-header border-bottom border-secondary">
+        <h5 class="offcanvas-title fw-bold" id="filterSidebarLabel">
+            <i class="fas fa-filter me-2 text-warning"></i> Filters
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+<div class="offcanvas-body d-flex flex-column">
+    <form method="GET" action="{% url 'home' %}" class="h-100 d-flex flex-column">
+
+        <div class="mb-4">
+            <h6 class="text-uppercase text-secondary fw-bold mb-3 fs-7">Tags</h6>
+
+            <input type="text" id="tagSearchInput" class="form-control form-control-sm bg-dark text-white border-secondary mb-3" placeholder="Search tags...">
+
+            <div id="tagList" style="max-height: 250px; overflow-y: auto; overflow-x: hidden;">
+                {% for tag in global_tags %}
+                    <div class="form-check mb-2 tag-item">
+                        <input class="form-check-input bg-secondary border-0" type="checkbox" name="tags" value="{{ tag.name }}" id="tag_{{ tag.id }}">
+                        <label class="form-check-label tag-label" for="tag_{{ tag.id }}">{{ tag.name }}</label>
+                    </div>
+                {% empty %}
+                    <div class="text-white-50 small fst-italic mt-2">No tags available yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <hr class="border-secondary my-3">
+
+        <div class="mb-4">
+            <h6 class="text-uppercase text-secondary fw-bold mb-3 fs-7">Price Range</h6>
+            <div class="d-flex align-items-center gap-2">
+                <input type="number" name="min_price" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Min $">
+                <span class="text-secondary">-</span>
+                <input type="number" name="max_price" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Max $">
+            </div>
+        </div>
+
+        <div class="mt-auto pt-3 border-top border-secondary">
+            <button type="submit" class="btn btn-warning w-100 fw-bold">Apply Filters</button>
+            <a href="{% url 'home' %}" class="btn btn-link text-secondary w-100 text-decoration-none mt-2">Clear All</a>
+        </div>
+
+    </form> </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const searchInput = document.getElementById('tagSearchInput');
+
+        if(searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                // Grab what the user typed and make it lowercase
+                const filterText = searchInput.value.toLowerCase();
+                // Get all the individual tag checkboxes in the list
+                const tagItems = document.querySelectorAll('.tag-item');
+
+                // Loop through them and hide the ones that don't match
+                tagItems.forEach(function(item) {
+                    const label = item.querySelector('.tag-label').textContent.toLowerCase();
+                    if (label.includes(filterText)) {
+                        item.style.display = ''; // Show it
+                    } else {
+                        item.style.display = 'none'; // Hide it
+                    }
+                });
+            });
+        }
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const mainSearchInput = document.querySelector('input[name="q"]');
+
+        if(mainSearchInput) {
+            mainSearchInput.addEventListener('keyup', function() {
+                const filterText = mainSearchInput.value.toLowerCase();
+                const productCards = document.querySelectorAll('.searchable-item');
+
+                // Only try to filter if there are actually products on the screen
+                if (productCards.length > 0) {
+                    productCards.forEach(function(card) {
+                        const titleElement = card.querySelector('.searchable-title');
+                        if (titleElement) {
+                            const titleText = titleElement.textContent.toLowerCase();
+
+                            // .includes() is the magic that allows partial matching!
+                            if (titleText.includes(filterText)) {
+                                card.style.display = ''; // Show the whole column
+                            } else {
+                                card.style.display = 'none'; // Hide the whole column
+                            }
+                        }
+                    });
+                }
+            });
+
+            // Prevent the form from refreshing the page if they press "Enter" on the home page
+            const searchForm = mainSearchInput.closest('form');
+            if(searchForm) {
+                searchForm.addEventListener('submit', function(e) {
+                    const productCards = document.querySelectorAll('.searchable-item');
+                    // If they are on the Home page, block the refresh (JS already filtered it!)
+                    // If they are in the Cabinet, let it refresh so it takes them to the Home page.
+                    if (productCards.length > 0) {
+                        e.preventDefault();
+                    }
+                });
+            }
+        }
+    });
+</script>
+</body>
+</html>
